@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import assert from 'assert';
 
 // Inputs MUST be integers
 function divmod(num: number, mod: number): [number, number] {
@@ -47,4 +48,35 @@ function day1(part1: boolean) {
     console.log(n_zero);
 }
 
-day1(true)
+function is_silly(num: number): boolean {
+    assert(num > 0);
+    const length = Math.floor(Math.log10(num)) + 1;
+    if ((length % 2) != 0) {
+        return false;
+    }
+    const lower_half = num % 10 ** (length / 2);
+    return num === lower_half + lower_half * 10 ** (length / 2);
+
+}
+
+function day2(part1: boolean) {
+    const data = fs.readFileSync("src/day2_input.txt", "utf8");
+    const range_strings = data.split(",");
+    const ranges = range_strings.map((rg) => rg.split("-").map(Number));
+
+    let total = 0;
+    for (const [start, end] of ranges) {
+        for (let num = start; num <= end; num += 1) {
+            // We could skip lots of numbers if we check just the possible front parts
+            // and see if the repeated number is in the range.
+            if (is_silly(num)) {
+                // console.log("silly: ", num);
+                total += num;
+            }
+        }
+    }
+
+    console.log(total);
+}
+
+day2(true)
