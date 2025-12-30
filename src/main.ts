@@ -48,14 +48,34 @@ function day1(part1: boolean) {
     console.log(n_zero);
 }
 
-function is_silly(num: number): boolean {
+function is_silly(num: number, part1: boolean): boolean {
     assert(num > 0);
     const length = Math.floor(Math.log10(num)) + 1;
-    if ((length % 2) != 0) {
+    if (part1) {
+        if ((length % 2) != 0) {
+            return false;
+        }
+        const lower_half = num % 10 ** (length / 2);
+        return num === lower_half + lower_half * 10 ** (length / 2);
+    } else {
+        for (let repetition_length = 1; repetition_length <= length / 2; repetition_length += 1) {
+            if (length % repetition_length != 0) {
+                continue;
+            }
+            const n_repetitions = length / repetition_length;
+            let lower_part = num % 10 ** (repetition_length);
+            let repeated_num = 0;
+            for (let i = 0; i < n_repetitions; i += 1) {
+                repeated_num += lower_part;
+                lower_part *= 10 ** repetition_length;
+            }
+
+            if (repeated_num === num) {
+                return true;
+            }
+        }
         return false;
     }
-    const lower_half = num % 10 ** (length / 2);
-    return num === lower_half + lower_half * 10 ** (length / 2);
 
 }
 
@@ -69,7 +89,7 @@ function day2(part1: boolean) {
         for (let num = start; num <= end; num += 1) {
             // We could skip lots of numbers if we check just the possible front parts
             // and see if the repeated number is in the range.
-            if (is_silly(num)) {
+            if (is_silly(num, part1)) {
                 // console.log("silly: ", num);
                 total += num;
             }
@@ -79,4 +99,4 @@ function day2(part1: boolean) {
     console.log(total);
 }
 
-day2(true)
+day2(false)
