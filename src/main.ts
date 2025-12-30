@@ -102,25 +102,36 @@ function day2(part1: boolean) {
 function day3(part1: boolean) {
     const data = fs.readFileSync("src/day3_input.txt", "utf8");
     const bank_strings = data.trim().split("\n");
-    const banks = bank_strings.map((bank_str) => bank_str.split("").map(Number));
+    const banks = bank_strings.map((bank_str) => bank_str.split("").map(Number).map((val) => val));
 
     let total = 0;
     for (const bank of banks) {
-        let first_digit = 0;
-        let first_digit_pos = 0;
-        for (let i = 0; i < bank.length - 1; i += 1) {
-            if (bank[i] > first_digit) {
-                first_digit = bank[i];
-                first_digit_pos = i;
+        let length_left = part1 ? 2 : 12;
+        let num = 0;
+        let start = 0;
+        let end = bank.length - length_left + 1;
+
+        for (let length_left = part1 ? 2 : 12; length_left > 0; length_left -= 1) {
+            let digit = 0;
+            let digit_pos = 0;
+
+            // I guess we're still just banging rocks together in JS land
+            for (let i = start; i < end; i += 1) {
+                if (bank[i] > digit) {
+                    digit = bank[i];
+                    digit_pos = i;
+                }
             }
+            num *= 10;
+            num += digit;
+
+            start = digit_pos + 1;
+            end += 1;
         }
-
-        const second_digit = Math.max(...bank.slice(first_digit_pos + 1));
-
-        total += first_digit * 10 + second_digit;
+        total += num;
     }
 
     console.log(total);
 }
 
-day3(true)
+day3(false)
