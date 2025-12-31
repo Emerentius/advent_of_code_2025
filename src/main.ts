@@ -158,30 +158,43 @@ function day4(part1: boolean, data: string) {
     }
 
     let n_accessible = 0;
-    for (let y = 0; y < height; y += 1) {
-        for (let x = 0; x < width; x += 1) {
-            if (grid[y][x] !== "@") {
-                continue;
-            }
-
-            // console.log(x, y);
-
-            let n_rolls_adjacent = 0;
-            const neighbors = neighbor_positions(x, y);
-            // console.log(neighbors);
-            for (const [nx, ny] of neighbors) {
-                // console.log(nx, ny);
-                if (grid[ny][nx] === "@") {
-                    n_rolls_adjacent += 1;
+    let last_n_accessible;
+    do {
+        last_n_accessible = n_accessible;
+        for (let y = 0; y < height; y += 1) {
+            for (let x = 0; x < width; x += 1) {
+                if (grid[y][x] !== "@") {
+                    continue;
                 }
-            }
 
-            if (n_rolls_adjacent < 4) {
-                n_accessible += 1;
+                // console.log(x, y);
+
+                let n_rolls_adjacent = 0;
+                const neighbors = neighbor_positions(x, y);
+                // console.log(neighbors);
+                for (const [nx, ny] of neighbors) {
+                    // console.log(nx, ny);
+                    if (grid[ny][nx] === "@") {
+                        n_rolls_adjacent += 1;
+                    }
+                }
+
+                if (n_rolls_adjacent < 4) {
+                    n_accessible += 1;
+                    if (!part1) {
+                        // remove roll
+                        // In example this happens only once all accessible rolls
+                        // are detected, but when it happens repeatedly until all are
+                        // gone, then there's no difference.
+                        grid[y][x] = ".";
+                    }
+                }
+
+                // console.log(y, x, n_rolls_adjacent);
             }
-            // console.log(y, x, n_rolls_adjacent);
         }
-    }
+
+    } while (!part1 && last_n_accessible != n_accessible)
 
     console.log(n_accessible);
 }
