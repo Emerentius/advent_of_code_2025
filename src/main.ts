@@ -134,6 +134,58 @@ function day3(part1: boolean, data: string) {
     console.log(total);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function day4(part1: boolean, data: string) {
+    const grid = data.trim().split("\n").map((line) => line.split(""));
+
+    // const accessible = grid.map((row) => row.map((val) => false));
+
+    const width = grid[0].length
+    const height = grid.length;
+
+
+    function neighbor_positions(x: number, y: number): [number, number][] {
+        const neighbors: [number, number][] = []
+        // nx = neighbor x / y
+        for (const nx of [x - 1, x, x + 1]) {
+            for (const ny of [y - 1, y, y + 1]) {
+                if (!(nx === x && ny === y) && (0 <= nx) && (nx < width) && 0 <= ny && ny < height) {
+                    neighbors.push([nx, ny])
+                }
+            }
+        }
+        return neighbors;
+    }
+
+    let n_accessible = 0;
+    for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+            if (grid[y][x] !== "@") {
+                continue;
+            }
+
+            // console.log(x, y);
+
+            let n_rolls_adjacent = 0;
+            const neighbors = neighbor_positions(x, y);
+            // console.log(neighbors);
+            for (const [nx, ny] of neighbors) {
+                // console.log(nx, ny);
+                if (grid[ny][nx] === "@") {
+                    n_rolls_adjacent += 1;
+                }
+            }
+
+            if (n_rolls_adjacent < 4) {
+                n_accessible += 1;
+            }
+            // console.log(y, x, n_rolls_adjacent);
+        }
+    }
+
+    console.log(n_accessible);
+}
+
 function main() {
     try {
         assert(process.argv.length >= 4 && process.argv.length <= 5);
