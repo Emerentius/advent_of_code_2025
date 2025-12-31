@@ -2,6 +2,11 @@
 import fs from 'node:fs'; // needed in main()'s eval
 import assert from 'assert';
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function log_no_truncate(o: object) {
+    process.stdout.write(JSON.stringify(o, null, 4) + '\n');
+}
+
 // Inputs MUST be integers
 function divmod(num: number, mod: number): [number, number] {
     const quotient = Math.floor(num / mod);
@@ -289,6 +294,26 @@ function day5(part1: boolean, data: string) {
         }
         console.log(n_fresh_ids);
     }
+}
+
+function day6(part1: boolean, data: string) {
+    const grid = data.trim().split("\n").map((row) => row.trim().split(/\s+/));
+    const ops = grid[grid.length - 1];
+    const nums = grid.slice(0, grid.length - 1).map((row) => row.map(Number));
+
+    // const height = grid.length;
+    const width = grid[0].length;
+    // source: https://stackoverflow.com/questions/17428587/transposing-a-2d-array-in-javascript
+    const transposed_nums = nums[0].map((_, col) => nums.map(row => row[col]));
+
+    let total = 0;
+    for (let col = 0; col < width; col += 1) {
+        const op = ops[col] === "*" ? (a: number, b: number) => a * b : (a: number, b: number) => a + b;
+        const col_solution = transposed_nums[col].reduce(op);
+        total += col_solution;
+    }
+
+    console.log(total);
 }
 
 class CliArgException extends Error {
