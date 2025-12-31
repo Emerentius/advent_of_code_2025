@@ -8,6 +8,7 @@ function divmod(num: number, mod: number): [number, number] {
     return [quotient, remainder < 0 ? remainder + 100 : remainder]
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function day1(part1: boolean) {
     const data = fs.readFileSync("src/day1_input.txt", "utf8");
     const lines = data.split("\n");
@@ -79,6 +80,7 @@ function is_silly(num: number, part1: boolean): boolean {
 
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function day2(part1: boolean) {
     const data = fs.readFileSync("src/day2_input.txt", "utf8");
     const range_strings = data.split(",");
@@ -99,6 +101,7 @@ function day2(part1: boolean) {
     console.log(total);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function day3(part1: boolean) {
     const data = fs.readFileSync("src/day3_input.txt", "utf8");
     const bank_strings = data.trim().split("\n");
@@ -134,4 +137,14 @@ function day3(part1: boolean) {
     console.log(total);
 }
 
-day3(false)
+function main() {
+    assert(process.argv.length === 4);
+    // first 2 args are bin.js and then the file itself
+    const day = Number(process.argv[2]);
+    const part = Number(process.argv[3]);
+    assert(part === 1 || part === 2);
+    const part1 = part === 1;
+    eval(`day${day}(${part1})`);
+}
+
+main()
