@@ -9,8 +9,7 @@ function divmod(num: number, mod: number): [number, number] {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function day1(part1: boolean) {
-    const data = fs.readFileSync("src/day1_input.txt", "utf8");
+function day1(part1: boolean, data: string) {
     const lines = data.split("\n");
     let dial = 50;
 
@@ -81,8 +80,7 @@ function is_silly(num: number, part1: boolean): boolean {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function day2(part1: boolean) {
-    const data = fs.readFileSync("src/day2_input.txt", "utf8");
+function day2(part1: boolean, data: string) {
     const range_strings = data.split(",");
     const ranges = range_strings.map((rg) => rg.split("-").map(Number));
 
@@ -102,8 +100,7 @@ function day2(part1: boolean) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-function day3(part1: boolean) {
-    const data = fs.readFileSync("src/day3_input.txt", "utf8");
+function day3(part1: boolean, data: string) {
     const bank_strings = data.trim().split("\n");
     const banks = bank_strings.map((bank_str) => bank_str.split("").map(Number).map((val) => val));
 
@@ -138,13 +135,21 @@ function day3(part1: boolean) {
 }
 
 function main() {
-    assert(process.argv.length === 4);
-    // first 2 args are bin.js and then the file itself
-    const day = Number(process.argv[2]);
-    const part = Number(process.argv[3]);
-    assert(part === 1 || part === 2);
-    const part1 = part === 1;
-    eval(`day${day}(${part1})`);
+    try {
+        assert(process.argv.length >= 4 && process.argv.length <= 5);
+        // first 2 args are bin.js and then the file itself
+        const day = Number(process.argv[2]);
+        const part = Number(process.argv[3]);
+        const is_test = process.argv[4] === "test";
+        assert(part === 1 || part === 2);
+        const part1 = part === 1;
+
+        const test_part = is_test ? "_test" : ""
+        const data_path = `src/day${day}${test_part}_input.txt`;
+        eval(`day${day}(${part1}, fs.readFileSync("${data_path}", "utf8"))`);
+    } catch {
+        console.log("Usage: npx ts-node src/main.ts DAY_NR [PART: 1 | 2] [test]")
+    }
 }
 
 main()
