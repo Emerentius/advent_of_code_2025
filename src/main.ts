@@ -1,4 +1,5 @@
-import fs from 'node:fs';
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+import fs from 'node:fs'; // needed in main()'s eval
 import assert from 'assert';
 
 // Inputs MUST be integers
@@ -199,21 +200,117 @@ function day4(part1: boolean, data: string) {
     console.log(n_accessible);
 }
 
+function clamp_ordering(ordering: number): number {
+    return Math.min(1, Math.max(-1, ordering));
+}
+
+class Range {
+    readonly start: number;
+    readonly end: number;
+
+    constructor(start: number, end: number) {
+        this.start = start;
+        this.end = end;
+    }
+
+    overlaps(other: Range): boolean {
+        return this.contains(other.start) || this.contains(other.end) || other.contains(this.start) || other.contains(this.end);
+    }
+
+
+    contains(num: number): boolean {
+        return this.start <= num && num <= this.end;
+    }
+
+    _merge(other: Range): Range {
+        // assert(this.overlaps(other));
+        return new Range(Math.min(this.start, other.start), Math.max(this.end, other.end));
+    }
+
+    try_merge(other: Range): Range | null {
+        if (!this.overlaps(other)) {
+            return null;
+        }
+        return this._merge(other);
+    }
+
+    // returns 1 if self is greater, 0 if equal, -1 otherwise for Array.sort().
+    compare(other: Range): number {
+        const start_ordering = clamp_ordering(this.start - other.start);
+        const end_ordering = clamp_ordering(this.end - other.end);
+
+        // lexicographical ordering
+        if (start_ordering == 0) {
+            return end_ordering;
+        }
+        return start_ordering;
+    }
+};
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function day5(part1: boolean, data: string) {
+    const [range_strs, ingredienst_strs] = data.trim().split("\n\n");
+    const ranges = range_strs.trim().split("\n").map((rg) => {
+        const [start, end] = rg.trim().split("-").map(Number);
+        return new Range(start, end);
+    });
+    ranges.sort((a, b) => a.compare(b));
+    const ingredients = ingredienst_strs.split("\n").map(Number);
+
+    // merge overlapping ranges
+    const merged_ranges = [];
+    let last_range = ranges[0];
+    for (const rg of ranges.slice(1)) {
+        const merged_rg = last_range.try_merge(rg);
+        if (merged_rg !== null) {
+            last_range = merged_rg;
+        } else {
+            merged_ranges.push(last_range);
+            last_range = rg;
+        };
+    }
+    merged_ranges.push(last_range);
+
+    // can't be bothered to implement binary search in JS
+    let n_fresh = 0;
+    for (const ingredient of ingredients) {
+        if (merged_ranges.some((range) => range.contains(ingredient))) {
+            n_fresh += 1;
+        }
+    }
+
+    console.log(n_fresh);
+}
+
+class CliArgException extends Error {
+};
+
+function assert_cli(condition: boolean) {
+    if (!condition) {
+        throw new CliArgException();
+    }
+}
+
 function main() {
     try {
-        assert(process.argv.length >= 4 && process.argv.length <= 5);
+        assert_cli(process.argv.length >= 4 && process.argv.length <= 5);
         // first 2 args are bin.js and then the file itself
         const day = Number(process.argv[2]);
         const part = Number(process.argv[3]);
         const is_test = process.argv[4] === "test";
-        assert(part === 1 || part === 2);
+        assert_cli(part === 1 || part === 2);
         const part1 = part === 1;
 
         const test_part = is_test ? "_test" : ""
         const data_path = `src/day${day}${test_part}_input.txt`;
         eval(`day${day}(${part1}, fs.readFileSync("${data_path}", "utf8"))`);
-    } catch {
-        console.log("Usage: npx ts-node src/main.ts DAY_NR [PART: 1 | 2] [test]")
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (err) {
+        if (typeof err === CliArgException.name) {
+            console.log("Usage: npx ts-node src/main.ts DAY_NR [PART: 1 | 2] [test]")
+            return;
+        };
+        throw err;
     }
 }
 
