@@ -109,7 +109,7 @@ function day3(part1: boolean) {
 
     let total = 0;
     for (const bank of banks) {
-        let length_left = part1 ? 2 : 12;
+        const length_left = part1 ? 2 : 12;
         let num = 0;
         let start = 0;
         let end = bank.length - length_left + 1;
