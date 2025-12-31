@@ -304,7 +304,6 @@ function main() {
         const test_part = is_test ? "_test" : ""
         const data_path = `src/day${day}${test_part}_input.txt`;
         eval(`day${day}(${part1}, fs.readFileSync("${data_path}", "utf8"))`);
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (err) {
         if (typeof err === CliArgException.name) {
             console.log("Usage: npx ts-node src/main.ts DAY_NR [PART: 1 | 2] [test]")
