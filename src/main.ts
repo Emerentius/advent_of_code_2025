@@ -32,7 +32,7 @@ function day1(part1: boolean) {
             const full_rotations = Math.floor(number / 100);
             n_zero += full_rotations;
             const [passes, new_dial_reduced] = divmod(new_dial, 100);
-            if (dial != 0 && (passes != 0 || new_dial_reduced === 0)) {
+            if (dial !== 0 && (passes !== 0 || new_dial_reduced === 0)) {
                 n_zero += 1;
             }
             dial = new_dial_reduced;
@@ -52,14 +52,14 @@ function is_silly(num: number, part1: boolean): boolean {
     assert(num > 0);
     const length = Math.floor(Math.log10(num)) + 1;
     if (part1) {
-        if ((length % 2) != 0) {
+        if ((length % 2) !== 0) {
             return false;
         }
         const lower_half = num % 10 ** (length / 2);
         return num === lower_half + lower_half * 10 ** (length / 2);
     } else {
         for (let repetition_length = 1; repetition_length <= length / 2; repetition_length += 1) {
-            if (length % repetition_length != 0) {
+            if (length % repetition_length !== 0) {
                 continue;
             }
             const n_repetitions = length / repetition_length;
