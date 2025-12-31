@@ -271,15 +271,24 @@ function day5(part1: boolean, data: string) {
     }
     merged_ranges.push(last_range);
 
-    // can't be bothered to implement binary search in JS
-    let n_fresh = 0;
-    for (const ingredient of ingredients) {
-        if (merged_ranges.some((range) => range.contains(ingredient))) {
-            n_fresh += 1;
+    if (part1) {
+        // can't be bothered to implement binary search in JS
+        let n_fresh = 0;
+        for (const ingredient of ingredients) {
+            if (merged_ranges.some((range) => range.contains(ingredient))) {
+                n_fresh += 1;
+            }
         }
-    }
 
-    console.log(n_fresh);
+        console.log(n_fresh);
+    } else {
+        let n_fresh_ids = 0;
+        for (const range of merged_ranges) {
+            // non-overlapping by construction
+            n_fresh_ids += range.end - range.start + 1;
+        }
+        console.log(n_fresh_ids);
+    }
 }
 
 class CliArgException extends Error {
